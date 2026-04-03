@@ -315,6 +315,25 @@ function textInput(placeholder, getVal, setVal, onEnter, cls){
 }
 
 // ═══════════════════════════════════════
+// Day-change: carry over incomplete tasks
+// ═══════════════════════════════════════
+function carryOver(){
+  const td=today();
+  if(load('rt8_carried','')===td) return; // already ran today
+  save('rt8_carried',td);
+
+  const yd=new Date(); yd.setDate(yd.getDate()-1);
+  const yesterday=ds(yd);
+  const incomplete=(S.tasks[yesterday]||[]).filter(t=>!t.done);
+  if(!incomplete.length) return;
+
+  // Give each carried task a fresh id so it behaves as a new item
+  const carried=incomplete.map(t=>({id:Date.now()+Math.random()*1000|0, text:t.text, done:false, carried:true}));
+  const ts={...S.tasks, [td]:[...(S.tasks[td]||[]), ...carried]};
+  S.tasks=ts; save('rt8_tasks',ts); updateStats(ts);
+}
+
+// ═══════════════════════════════════════
 // Actions
 // ═══════════════════════════════════════
 function addTask(){
@@ -607,6 +626,7 @@ if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 
+carryOver();
 render();
 </script>
 </body>
