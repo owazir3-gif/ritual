@@ -1,0 +1,17 @@
+{
+  "name": "Ritual",
+  "short_name": "Ritual",
+  "description": "Daily ritual & habit tracker",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f2ece3",
+  "theme_color": "#f2ece3",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

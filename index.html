@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Ritual"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#f2ece3"/>
+<title>Ritual</title>
+<link rel="apple-touch-icon" id="ati" href="icon.svg"/>
+<link rel="manifest" href="manifest.json"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{height:100%;-webkit-text-size-adjust:100%;}
+body{
+  background:#f2ece3;color:#2c1f14;
+  font-family:-apple-system,'SF Pro Text','Segoe UI',system-ui,sans-serif;
+  font-size:15px;min-height:100%;min-height:100dvh;
+  overscroll-behavior:none;-webkit-overflow-scrolling:touch;
+}
+
+#app{
+  max-width:640px;margin:0 auto;
+  padding-top:max(env(safe-area-inset-top),20px);
+  padding-left:max(env(safe-area-inset-left),16px);
+  padding-right:max(env(safe-area-inset-right),16px);
+  padding-bottom:max(env(safe-area-inset-bottom),32px);
+  padding-bottom:calc(max(env(safe-area-inset-bottom),16px) + 24px);
+}
+
+/* ── Header ── */
+.hdr{display:flex;align-items:flex-start;justify-content:space-between;padding-bottom:18px;}
+.hdr-left{}
+h1{font-size:30px;font-weight:700;letter-spacing:-0.03em;line-height:1;}
+.date-sub{font-size:13px;color:#a08c78;margin-top:4px;}
+.task-counter{font-size:22px;font-weight:700;color:#7a4f2d;letter-spacing:-0.02em;padding-top:2px;}
+.task-counter span{font-size:13px;font-weight:500;color:#b8a48e;}
+
+/* ── Install Banner ── */
+.install-banner{
+  background:#faf6f0;border:1px solid #d6c9b8;border-radius:16px;
+  padding:14px 16px;margin-bottom:14px;
+  display:flex;align-items:flex-start;gap:12px;
+}
+.ib-icon{font-size:20px;flex-shrink:0;margin-top:1px;}
+.ib-body{flex:1;}
+.ib-title{font-size:13px;font-weight:600;color:#2c1f14;margin-bottom:2px;}
+.ib-desc{font-size:12px;color:#7c6a5a;line-height:1.5;}
+.ib-close{background:none;border:none;color:#c4ae98;font-size:20px;line-height:1;cursor:pointer;padding:0 2px;flex-shrink:0;}
+
+/* ── Tabs ── */
+.tabs{display:flex;gap:4px;background:#ede5d8;border:1px solid #d6c9b8;border-radius:14px;padding:4px;margin-bottom:20px;}
+.tab{flex:1;padding:9px 4px;border:none;background:transparent;color:#a08c78;font-family:inherit;font-size:13px;font-weight:500;border-radius:10px;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.tab.on{background:#f2ece3;color:#2c1f14;font-weight:650;box-shadow:0 1px 4px rgba(0,0,0,.1);}
+
+/* ── Section ── */
+.sec{margin-bottom:18px;}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;padding:0 2px;}
+.sec-title{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#b8a48e;}
+
+/* ── Card ── */
+.card{background:#faf6f0;border:1px solid #e0d5c5;border-radius:16px;overflow:hidden;}
+
+/* ── Inputs ── */
+.add-row{display:flex;gap:8px;padding:13px 14px;border-bottom:1px solid #ede5d8;}
+.add-inp{
+  flex:1;background:#f2ece3;border:1.5px solid #d6c9b8;border-radius:10px;
+  padding:10px 13px;color:#2c1f14;font-family:inherit;font-size:16px;
+  outline:none;-webkit-appearance:none;appearance:none;transition:border-color .15s;
+  min-width:0;
+}
+.add-inp::placeholder{color:#c4ae98;}
+.add-inp:focus{border-color:#a07850;}
+
+/* ── Buttons ── */
+.add-btn{
+  background:#7a4f2d;color:#faf6f0;border:none;border-radius:10px;
+  padding:10px 16px;font-family:inherit;font-size:14px;font-weight:600;
+  cursor:pointer;white-space:nowrap;-webkit-appearance:none;flex-shrink:0;
+}
+.add-btn:active{background:#5c3820;}
+.ghost-btn{
+  background:transparent;color:#b8a48e;border:1px solid #d6c9b8;
+  border-radius:8px;padding:6px 12px;font-family:inherit;font-size:12px;
+  font-weight:500;cursor:pointer;white-space:nowrap;
+}
+.ghost-btn:active{color:#b84c2c;border-color:#b84c2c;}
+.del-btn{
+  background:none;border:none;color:#d0c0b0;cursor:pointer;
+  font-size:14px;padding:6px 8px;min-width:36px;min-height:36px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.del-btn:active{color:#b84c2c;}
+
+/* ── Task items ── */
+.task-item{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid #ede5d8;}
+.task-item:last-child{border-bottom:none;}
+.chk{
+  width:26px;height:26px;border-radius:7px;border:2px solid #c4ae98;
+  flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  background:#faf6f0;transition:all .15s;
+}
+.chk.done{background:#7a4f2d;border-color:#7a4f2d;}
+.chk.done::after{content:'✓';color:#faf6f0;font-size:13px;font-weight:700;}
+.task-txt{flex:1;font-size:15px;line-height:1.4;word-break:break-word;}
+.task-txt.done{text-decoration:line-through;color:#c4ae98;}
+
+/* ── All done state ── */
+.all-done{
+  text-align:center;padding:20px 16px;
+  font-size:14px;color:#7a4f2d;font-weight:500;
+}
+.all-done .big{font-size:28px;margin-bottom:6px;}
+
+/* ── Empty ── */
+.empty{text-align:center;padding:22px 16px;font-size:13px;color:#c4ae98;}
+
+/* ── Habit items (Today) ── */
+.habit-item{display:flex;align-items:center;gap:11px;padding:12px 14px;border-bottom:1px solid #ede5d8;}
+.habit-item:last-child{border-bottom:none;}
+.h-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.h-name{flex:1;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.h-streak{font-size:12px;font-weight:600;color:#b8a48e;flex-shrink:0;}
+.h-chk{
+  width:32px;height:32px;border-radius:8px;border:2px solid #d6c9b8;
+  flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  background:#f2ece3;transition:all .15s;
+}
+.h-chk.done::after{content:'✓';color:#faf6f0;font-size:14px;font-weight:700;}
+
+/* ── Add Habit section ── */
+.habit-add{padding:13px 14px;border-top:1px solid #ede5d8;}
+.habit-inp{
+  width:100%;background:#f2ece3;border:1.5px solid #d6c9b8;border-radius:10px;
+  padding:10px 13px;color:#2c1f14;font-family:inherit;font-size:16px;
+  outline:none;-webkit-appearance:none;appearance:none;
+  transition:border-color .15s;margin-bottom:10px;display:block;
+}
+.habit-inp::placeholder{color:#c4ae98;}
+.habit-inp:focus{border-color:#a07850;}
+.habit-add-row{display:flex;align-items:center;gap:10px;}
+.color-picks{display:flex;gap:6px;flex:1;}
+.cpick{
+  width:26px;height:26px;border-radius:50%;cursor:pointer;
+  border:2.5px solid transparent;transition:border-color .15s,transform .15s;flex-shrink:0;
+}
+.cpick.sel{border-color:#2c1f14;transform:scale(1.12);}
+
+/* ── Week habit grid ── */
+.wk-days-hdr{display:grid;grid-template-columns:1fr repeat(7,26px);gap:3px;padding:10px 14px 6px;align-items:center;}
+.wk-day-lbl{width:26px;text-align:center;font-size:10px;font-weight:700;color:#b8a48e;}
+.wk-day-lbl.today-col{color:#5c3820;}
+.wk-habit-row{display:grid;grid-template-columns:1fr repeat(7,26px);gap:3px;padding:9px 14px;border-bottom:1px solid #ede5d8;align-items:center;}
+.wk-habit-row:last-child{border-bottom:none;}
+.wk-hname{display:flex;align-items:center;gap:7px;overflow:hidden;min-width:0;}
+.wk-hname-txt{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.wk-cell{
+  width:26px;height:26px;border-radius:6px;display:flex;align-items:center;
+  justify-content:center;font-size:11px;font-weight:700;color:#faf6f0;flex-shrink:0;
+}
+.wk-cell.miss{background:#ede8df;color:transparent;}
+.wk-cell.today-col{outline:2px solid #7a4f2d;outline-offset:1px;}
+
+/* ── Bar chart ── */
+.bars-wrap{padding:14px;}
+.bar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:5px;}
+.bar-outer{
+  width:100%;height:64px;background:#ede8df;border-radius:8px;
+  position:relative;overflow:hidden;border:1.5px solid #d6c4b0;
+}
+.bar-outer.today{border-color:#7a4f2d;}
+.bar-fill{position:absolute;bottom:0;left:0;right:0;background:#7a4f2d;transition:height .4s;}
+.bar-pct{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:10px;font-weight:700;}
+.bar-lbl{font-size:10px;font-weight:500;color:#a08c78;}
+.bar-lbl.today{color:#5c3820;font-weight:700;}
+
+/* ── Brain dump ── */
+.idea-item{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border-bottom:1px solid #ede5d8;}
+.idea-item:last-child{border-bottom:none;}
+.idea-dot{width:7px;height:7px;border-radius:50%;background:#c4ae98;flex-shrink:0;margin-top:6px;}
+.idea-body{flex:1;min-width:0;}
+.idea-txt{font-size:14px;line-height:1.5;word-break:break-word;}
+.idea-meta{font-size:11px;color:#c4ae98;margin-top:3px;}
+
+/* ── Divider ── */
+.divider{border:none;border-top:1px solid #ede5d8;margin:0;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ═══════════════════════════════════════
+// Config
+// ═══════════════════════════════════════
+const COLORS = ['#7a4f2d','#c47c3a','#5a8c6e','#b85c3a','#4a6e9c','#7a5c9e'];
+const DAYS3  = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DAYS1  = ['S','M','T','W','T','F','S'];
+
+// ═══════════════════════════════════════
+// Date utils
+// ═══════════════════════════════════════
+function ds(d){ return d.toISOString().slice(0,10); }
+function today(){ return ds(new Date()); }
+function weekDates(){
+  const t=new Date(), r=[];
+  for(let i=6;i>=0;i--){ const d=new Date(t); d.setDate(t.getDate()-i); r.push(ds(d)); }
+  return r;
+}
+function dayOfWeek(dateStr){
+  return new Date(dateStr+'T12:00').getDay();
+}
+
+// ═══════════════════════════════════════
+// Storage
+// ═══════════════════════════════════════
+function load(k,def){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):def; }catch{ return def; } }
+function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch{} }
+
+// ═══════════════════════════════════════
+// State
+// ═══════════════════════════════════════
+const S = {
+  tab: 'today',
+  // tasks: { [date]: [{id,text,done}] }
+  tasks:    load('rt8_tasks',{}),
+  // habits: [{id,name,color}]
+  habits:   load('rt8_habits',[]),
+  // hchecks: { [habitId]: { [date]: true } }
+  hchecks:  load('rt8_hchecks',{}),
+  // ideas: [{id,text,date}]
+  ideas:    load('rt8_ideas',[]),
+  // taskStats: { [date]: {total,done} }
+  taskStats: load('rt8_stats',{}),
+  // UI state (not persisted)
+  newTask:'', newHabit:'', newIdea:'',
+  hColor: COLORS[0],
+  bannerOff: load('rt8_banner',false),
+};
+
+const PERSIST = {
+  tasks:'rt8_tasks', habits:'rt8_habits', hchecks:'rt8_hchecks',
+  ideas:'rt8_ideas', taskStats:'rt8_stats',
+};
+
+function set(k,v){
+  S[k]=v;
+  if(PERSIST[k]) save(PERSIST[k],v);
+  render();
+}
+
+function updateStats(tasks){
+  const td=today(), arr=tasks[td]||[];
+  const stats={...S.taskStats, [td]:{total:arr.length, done:arr.filter(x=>x.done).length}};
+  S.taskStats=stats; save('rt8_stats',stats);
+}
+
+// ═══════════════════════════════════════
+// Habit helpers
+// ═══════════════════════════════════════
+function habitChecks(hid){ return S.hchecks[hid]||{}; }
+function isChecked(hid,date){ return !!(S.hchecks[hid]||{})[date]; }
+
+function streak(hid){
+  let n=0, d=new Date();
+  // allow today to not count yet
+  for(let i=0;i<365;i++){
+    const date=ds(d);
+    if(!isChecked(hid,date)){
+      if(i===0){ d.setDate(d.getDate()-1); continue; } // skip today if not done
+      break;
+    }
+    n++;
+    d.setDate(d.getDate()-1);
+  }
+  return n;
+}
+
+// ═══════════════════════════════════════
+// DOM helpers
+// ═══════════════════════════════════════
+function el(tag, props, children){
+  const e=document.createElement(tag);
+  if(props) for(const [k,v] of Object.entries(props)){
+    if(k==='class') e.className=v;
+    else if(k==='style') e.setAttribute('style',v);
+    else if(k.startsWith('on')) e.addEventListener(k.slice(2),v);
+    else e.setAttribute(k,v);
+  }
+  if(children) for(const c of [].concat(children)){
+    if(c==null||c===false) continue;
+    e.appendChild(typeof c==='string'?document.createTextNode(c):c);
+  }
+  return e;
+}
+
+function btn(label,cls,onClick){
+  const b=el('button',{'class':cls,'onclick':onClick});
+  b.textContent=label; return b;
+}
+
+function textInput(placeholder, getVal, setVal, onEnter, cls){
+  const i=el('input',{
+    'type':'text','class':cls||'add-inp',
+    'placeholder':placeholder,
+    'autocomplete':'off','autocorrect':'off',
+    'autocapitalize':'sentences','spellcheck':'false',
+  });
+  i.value=getVal();
+  i.addEventListener('input',e=>setVal(e.target.value));
+  i.addEventListener('keydown',e=>{ if(e.key==='Enter'){ onEnter(); i.blur(); } });
+  return i;
+}
+
+// ═══════════════════════════════════════
+// Actions
+// ═══════════════════════════════════════
+function addTask(){
+  const v=S.newTask.trim(); if(!v) return;
+  const td=today();
+  const ts={...S.tasks, [td]:[...(S.tasks[td]||[]),{id:Date.now(),text:v,done:false}]};
+  updateStats(ts); S.newTask=''; set('tasks',ts);
+}
+
+function toggleTask(id){
+  const td=today();
+  const ts={...S.tasks, [td]:(S.tasks[td]||[]).map(x=>x.id===id?{...x,done:!x.done}:x)};
+  updateStats(ts); set('tasks',ts);
+}
+
+function removeTask(id){
+  const td=today();
+  const ts={...S.tasks, [td]:(S.tasks[td]||[]).filter(x=>x.id!==id)};
+  updateStats(ts); set('tasks',ts);
+}
+
+function addHabit(){
+  const v=S.newHabit.trim(); if(!v) return;
+  set('habits',[...S.habits,{id:Date.now(),name:v,color:S.hColor}]);
+  S.newHabit=''; render();
+}
+
+function toggleHabit(hid){
+  const td=today();
+  const hcs={...S.hchecks, [hid]:{...habitChecks(hid),[td]:!isChecked(hid,td)}};
+  set('hchecks',hcs);
+}
+
+function removeHabit(hid){
+  const habits=S.habits.filter(x=>x.id!==hid);
+  const hcs={...S.hchecks}; delete hcs[hid];
+  save('rt8_habits',habits); save('rt8_hchecks',hcs);
+  S.habits=habits; S.hchecks=hcs; render();
+}
+
+function addIdea(){
+  const v=S.newIdea.trim(); if(!v) return;
+  const label=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  set('ideas',[...S.ideas,{id:Date.now(),text:v,date:label}]);
+  S.newIdea=''; render();
+}
+
+// ═══════════════════════════════════════
+// Render
+// ═══════════════════════════════════════
+function render(){
+  const td   = today();
+  const wk   = weekDates();
+  const tasks = S.tasks[td]||[];
+  const doneCount = tasks.filter(t=>t.done).length;
+  const allDone   = tasks.length>0 && doneCount===tasks.length;
+  const todayLabel = new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  const isInstalled = window.navigator.standalone===true || window.matchMedia('(display-mode:standalone)').matches;
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+  const root=document.getElementById('app');
+  root.innerHTML='';
+
+  // ── Header ──
+  root.appendChild(el('div',{'class':'hdr'},[
+    el('div',{'class':'hdr-left'},[
+      el('h1',{},'Ritual'),
+      el('div',{'class':'date-sub'},todayLabel),
+    ]),
+    tasks.length ? el('div',{'class':'task-counter'},[
+      doneCount+'',
+      el('span',{},'/'+tasks.length),
+    ]) : null,
+  ]));
+
+  // ── Install Banner ──
+  if(!isInstalled && !S.bannerOff){
+    root.appendChild(el('div',{'class':'install-banner'},[
+      el('div',{'class':'ib-icon'},'📲'),
+      el('div',{'class':'ib-body'},[
+        el('div',{'class':'ib-title'},'Add to Home Screen'),
+        el('div',{'class':'ib-desc'},
+          isIOS
+            ? 'Tap Share ↗ then "Add to Home Screen" for the full app experience with offline support.'
+            : 'Tap the browser menu then "Install app" or "Add to Home Screen".'
+        ),
+      ]),
+      btn('✕','ib-close',()=>{ S.bannerOff=true; save('rt8_banner',true); render(); }),
+    ]));
+  }
+
+  // ── Tabs ──
+  root.appendChild(el('div',{'class':'tabs'},[
+    ['today','Today'],['week','This Week'],['journal','Brain Dump'],
+  ].map(([id,label])=>btn(label,'tab'+(S.tab===id?' on':''),()=>set('tab',id)))));
+
+  // ══ TODAY ══
+  if(S.tab==='today'){
+
+    // Tasks
+    root.appendChild(el('div',{'class':'sec'},[
+      el('div',{'class':'sec-hdr'},[
+        el('span',{'class':'sec-title'},'Tasks'),
+        tasks.length ? btn('↺ Reset','ghost-btn',()=>{
+          const ts={...S.tasks,[td]:[]};
+          updateStats(ts); set('tasks',ts);
+        }) : null,
+      ]),
+      el('div',{'class':'card'},[
+        el('div',{'class':'add-row'},[
+          textInput('What do you need to do today?',()=>S.newTask,v=>S.newTask=v,addTask),
+          btn('Add','add-btn',addTask),
+        ]),
+        !tasks.length
+          ? el('div',{'class':'empty'},'No tasks yet — add one above')
+          : allDone
+            ? el('div',{'class':'all-done'},[
+                el('div',{'class':'big'},'🎉'),
+                'All done! Great work today.',
+              ])
+            : null,
+        ...tasks.map(t=>el('div',{'class':'task-item'},[
+          el('div',{'class':'chk'+(t.done?' done':''),'onclick':()=>toggleTask(t.id)},[]),
+          el('span',{'class':'task-txt'+(t.done?' done':'')},t.text),
+          btn('✕','del-btn',()=>removeTask(t.id)),
+        ])),
+      ]),
+    ]));
+
+    // Habits
+    root.appendChild(el('div',{'class':'sec'},[
+      el('div',{'class':'sec-hdr'},[
+        el('span',{'class':'sec-title'},'Habits'),
+      ]),
+      el('div',{'class':'card'},[
+        !S.habits.length
+          ? el('div',{'class':'empty'},'Add a habit below to start tracking')
+          : el('div',{},[
+              ...S.habits.map(hb=>{
+                const done=isChecked(hb.id,td);
+                const st=streak(hb.id);
+                return el('div',{'class':'habit-item'},[
+                  el('div',{'class':'h-dot','style':'background:'+hb.color},[]),
+                  el('span',{'class':'h-name'},hb.name),
+                  st>=2 ? el('span',{'class':'h-streak'},'🔥 '+st) : null,
+                  el('div',{
+                    'class':'h-chk'+(done?' done':''),
+                    'style':done?'background:'+hb.color+';border-color:'+hb.color:'',
+                    'onclick':()=>toggleHabit(hb.id),
+                  },[]),
+                  btn('✕','del-btn',()=>removeHabit(hb.id)),
+                ]);
+              }),
+            ]),
+        // Add habit
+        el('div',{'class':'habit-add'},[
+          textInput('New habit name…',()=>S.newHabit,v=>S.newHabit=v,addHabit,'habit-inp'),
+          el('div',{'class':'habit-add-row'},[
+            el('div',{'class':'color-picks'},COLORS.map(c=>
+              el('div',{
+                'class':'cpick'+(S.hColor===c?' sel':''),
+                'style':'background:'+c,
+                'onclick':()=>{ S.hColor=c; render(); },
+              },[])
+            )),
+            btn('Add habit','add-btn',addHabit),
+          ]),
+        ]),
+      ]),
+    ]));
+  }
+
+  // ══ WEEK ══
+  if(S.tab==='week'){
+
+    // Habit week grid
+    root.appendChild(el('div',{'class':'sec'},[
+      el('div',{'class':'sec-hdr'},[
+        el('span',{'class':'sec-title'},'Habit progress — last 7 days'),
+      ]),
+      el('div',{'class':'card'},[
+        !S.habits.length
+          ? el('div',{'class':'empty'},'Add habits in Today to see progress here')
+          : el('div',{},[
+              // Day header row
+              el('div',{'class':'wk-days-hdr'},[
+                el('div',{},[]),
+                ...wk.map(d=>el('div',{
+                  'class':'wk-day-lbl'+(d===td?' today-col':''),
+                },DAYS1[dayOfWeek(d)])),
+              ]),
+              // One row per habit
+              ...S.habits.map(hb=>el('div',{'class':'wk-habit-row'},[
+                el('div',{'class':'wk-hname'},[
+                  el('div',{'style':'width:8px;height:8px;border-radius:50%;background:'+hb.color+';flex-shrink:0'},[]),
+                  el('span',{'class':'wk-hname-txt'},hb.name),
+                ]),
+                ...wk.map(d=>{
+                  const done=isChecked(hb.id,d);
+                  return el('div',{
+                    'class':'wk-cell'+(done?'':' miss')+(d===td?' today-col':''),
+                    'style':done?'background:'+hb.color:'',
+                  },done?'✓':'');
+                }),
+              ])),
+            ]),
+      ]),
+    ]));
+
+    // Task completion bars
+    root.appendChild(el('div',{'class':'sec'},[
+      el('div',{'class':'sec-hdr'},[
+        el('span',{'class':'sec-title'},'Task completion — last 7 days'),
+      ]),
+      el('div',{'class':'card'},[
+        el('div',{'class':'bars-wrap'},[
+          el('div',{'class':'bar-grid'},wk.map(d=>{
+            const stat=S.taskStats[d]||{total:0,done:0};
+            const pct=stat.total>0?Math.round(stat.done/stat.total*100):0;
+            const isToday=d===td;
+            const isEmpty=stat.total===0;
+            return el('div',{'class':'bar-col'},[
+              el('div',{'class':'bar-outer'+(isToday?' today':'')},[
+                el('div',{'class':'bar-fill','style':'height:'+pct+'%'},[]),
+                el('div',{'class':'bar-pct','style':'color:'+(pct>45?'#f5ede0':'#7a4f2d')},isEmpty?'—':pct+'%'),
+              ]),
+              el('div',{'class':'bar-lbl'+(isToday?' today':'')},DAYS3[dayOfWeek(d)]),
+            ]);
+          })),
+        ]),
+      ]),
+    ]));
+  }
+
+  // ══ BRAIN DUMP ══
+  if(S.tab==='journal'){
+    root.appendChild(el('div',{'class':'sec'},[
+      el('div',{'class':'sec-hdr'},[
+        el('span',{'class':'sec-title'},'Brain dump'),
+        S.ideas.length ? btn('↺ Clear all','ghost-btn',()=>set('ideas',[])) : null,
+      ]),
+      el('div',{'class':'card'},[
+        el('div',{'class':'add-row'},[
+          textInput('Drop a thought, idea or note…',()=>S.newIdea,v=>S.newIdea=v,addIdea),
+          btn('Add','add-btn',addIdea),
+        ]),
+        !S.ideas.length
+          ? el('div',{'class':'empty'},'Your brain dump is empty — add your first thought above')
+          : el('div',{},[...[...S.ideas].reverse().map(idea=>
+              el('div',{'class':'idea-item'},[
+                el('div',{'class':'idea-dot'},[]),
+                el('div',{'class':'idea-body'},[
+                  el('div',{'class':'idea-txt'},idea.text),
+                  el('div',{'class':'idea-meta'},idea.date),
+                ]),
+                btn('✕','del-btn',()=>set('ideas',S.ideas.filter(x=>x.id!==idea.id))),
+              ])
+            )]),
+      ]),
+    ]));
+  }
+}
+
+// ═══════════════════════════════════════
+// PWA bootstrap
+// ═══════════════════════════════════════
+
+// Generate apple-touch-icon via canvas → data URL (works on iOS Safari)
+(function(){
+  const sz=180, c=document.createElement('canvas');
+  c.width=sz; c.height=sz;
+  const x=c.getContext('2d');
+  const r=sz*0.22;
+  x.fillStyle='#7a4f2d';
+  x.beginPath();
+  x.moveTo(r,0); x.lineTo(sz-r,0); x.quadraticCurveTo(sz,0,sz,r);
+  x.lineTo(sz,sz-r); x.quadraticCurveTo(sz,sz,sz-r,sz);
+  x.lineTo(r,sz); x.quadraticCurveTo(0,sz,0,sz-r);
+  x.lineTo(0,r); x.quadraticCurveTo(0,0,r,0);
+  x.closePath(); x.fill();
+  x.fillStyle='#faf6f0';
+  x.font='bold '+Math.round(sz*0.52)+'px -apple-system,system-ui,sans-serif';
+  x.textAlign='center'; x.textBaseline='middle';
+  x.fillText('R',sz/2,sz*0.53);
+  document.getElementById('ati').href=c.toDataURL('image/png');
+})();
+
+// Register service worker (must be a real file — blob: URLs don't work on iOS)
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+render();
+</script>
+</body>
+</html>
